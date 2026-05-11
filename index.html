@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdmitIQ — BBHT (v5 Mockup)</title>
+<style>
+:root{
+  --teal-900:#0a4f4a; --teal-700:#0f6b64; --teal-500:#14b8a6; --teal-50:#ecfdf5;
+  --ink-900:#0f172a; --ink-700:#334155; --ink-500:#64748b; --ink-300:#cbd5e1; --ink-100:#f1f5f9; --ink-50:#f8fafc;
+  --line:#e2e8f0; --white:#fff;
+  --green-600:#16a34a; --green-50:#f0fdf4;
+  --red-600:#dc2626;   --red-50:#fef2f2;
+  --amber-600:#d97706; --amber-50:#fffbeb;
+  --gray-600:#64748b;  --gray-50:#f1f5f9;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --shadow:0 4px 16px rgba(15,23,42,.06);
+  --shadow-lg:0 16px 40px rgba(15,23,42,.12);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--ink-50);color:var(--ink-900);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ===== Layout shell ===== */
+.shell{display:grid;grid-template-columns:60px 1fr;min-height:100vh}
+.sidebar{background:var(--ink-900);padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sb-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--teal-500),var(--teal-700));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;margin-bottom:12px}
+.sb-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#94a3b8;cursor:pointer;transition:all .15s}
+.sb-icon:hover{background:#1e293b;color:#fff}
+.sb-icon.active{background:var(--teal-700);color:#fff}
+.main{display:flex;flex-direction:column;min-width:0}
+
+/* ===== Top bar ===== */
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.title{display:flex;align-items:center;gap:12px}
+.title h1{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.breadcrumb{color:var(--ink-500);font-size:12px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--ink-50);border-radius:8px;font-size:12px;color:var(--ink-700)}
+.user-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--teal-500),var(--teal-700));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px}
+
+/* ===== KPI strip ===== */
+.kpi-strip{padding:16px 24px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow-sm)}
+.kpi-label{font-size:11px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.kpi-value{font-size:22px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.kpi-sub{font-size:11px;color:var(--ink-500);margin-top:2px}
+.kpi-value.green{color:var(--green-600)} .kpi-value.red{color:var(--red-600)} .kpi-value.amber{color:var(--amber-600)}
+
+/* ===== Workspace: 3-column ===== */
+.workspace{flex:1;display:grid;grid-template-columns:1fr 380px;gap:16px;padding:16px 24px 24px;min-height:0}
+.col-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.col-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* ===== Calculator drawer (always open at top) ===== */
+.calc-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.calc-head{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#fff,var(--ink-50));border-bottom:1px solid var(--line)}
+.calc-head h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.calc-head h3 .badge{font-size:10px;background:var(--teal-50);color:var(--teal-700);padding:2px 8px;border-radius:99px;font-weight:600;letter-spacing:.02em}
+.calc-toggle{font-size:11px;color:var(--teal-700);cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:600}
+.calc-body{padding:14px 16px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.field input,.field select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:inherit;background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 3px rgba(20,184,166,.15)}
+.field.span-2{grid-column:span 2}
+.btn-primary{background:var(--teal-700);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;transition:background .15s}
+.btn-primary:hover{background:var(--teal-900)}
+.btn-secondary{background:#fff;color:var(--ink-700);border:1px solid var(--line);padding:8px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;height:32px}
+.btn-secondary:hover{background:var(--ink-50)}
+
+/* ===== History card ===== */
+.history-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.hc-head{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fff}
+.hc-head h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.hc-tools{display:flex;align-items:center;gap:6px}
+.search-box{position:relative}
+.search-box input{padding:6px 10px 6px 28px;border:1px solid var(--line);border-radius:6px;font-size:12px;width:200px;font-family:inherit}
+.search-box::before{content:'🔍';position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.5}
+.icon-btn{width:28px;height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-500);font-size:13px}
+.icon-btn:hover{background:var(--ink-50);color:var(--ink-900)}
+.filter-chips{padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);background:var(--ink-50);flex-wrap:wrap}
+.chip{padding:4px 10px;border:1px solid var(--line);background:#fff;border-radius:99px;font-size:11px;font-weight:600;color:var(--ink-700);cursor:pointer;display:flex;align-items:center;gap:4px}
+.chip:hover{border-color:var(--teal-500);color:var(--teal-700)}
+.chip.active{background:var(--teal-700);color:#fff;border-color:var(--teal-700)}
+.chip .count{background:rgba(255,255,255,.25);padding:1px 6px;border-radius:99px;font-size:10px}
+.chip:not(.active) .count{background:var(--ink-100);color:var(--ink-700)}
+
+/* ===== Table ===== */
+.table-wrap{overflow:auto;flex:1;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--ink-50);text-align:left;padding:10px 12px;font-weight:600;color:var(--ink-700);border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;z-index:2}
+thead th .sort{opacity:.4;font-size:10px;margin-left:4px}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--ink-100);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:var(--teal-50)}
+tbody tr.selected{background:var(--teal-50)}
+tbody tr.selected td:first-child{border-left:3px solid var(--teal-700);padding-left:9px}
+.status-dot{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+.status-dot::before{content:'';width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-dot.y::before{background:var(--green-600)} .status-dot.y{color:var(--green-600)}
+.status-dot.n::before{background:var(--red-600)}   .status-dot.n{color:var(--red-600)}
+.status-dot.na::before{background:var(--gray-600)} .status-dot.na{color:var(--gray-600)}
+.expand-cell{width:24px;color:var(--ink-500);font-size:11px}
+.row-actions{display:flex;gap:4px;opacity:0;transition:opacity .1s}
+tbody tr:hover .row-actions{opacity:1}
+.row-action{padding:3px 8px;font-size:10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink-700);cursor:pointer;font-weight:600}
+.row-action:hover{border-color:var(--teal-500);color:var(--teal-700)}
+.row-action.primary{background:var(--teal-700);color:#fff;border-color:var(--teal-700)}
+
+/* expanded sub-row */
+.sub-row td{background:linear-gradient(180deg,var(--ink-50),#fff);padding:0;border-bottom:1px solid var(--line)}
+.sub-grid{padding:12px 16px 14px 40px;display:flex;flex-direction:column;gap:8px}
+.sub-grid-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sub-grid-head h4{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-500);font-weight:600}
+.run-row{display:grid;grid-template-columns:80px 140px 100px 130px 1fr auto;gap:10px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:6px;align-items:center;font-size:12px}
+.run-row.highlight{background:var(--green-50);border-color:#bbf7d0}
+.run-pill{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;text-align:center;display:inline-block}
+.pill-active{background:var(--green-50);color:var(--green-600)}
+.pill-inactive{background:var(--red-50);color:var(--red-600)}
+
+/* pager */
+.pager{padding:10px 14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#fff;font-size:12px;color:var(--ink-500)}
+.pager-controls{display:flex;align-items:center;gap:4px}
+.pager-btn{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-700)}
+.pager-btn.active{background:var(--teal-700);color:#fff;border-color:var(--teal-700)}
+.pager-btn:hover:not(.active){background:var(--ink-50)}
+
+/* ===== Side rail: Run Detail + Alerts ===== */
+.detail-card,.alerts-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;overflow:hidden}
+.detail-head{padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,var(--ink-50))}
+.detail-head h3{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.detail-head .close{cursor:pointer;color:var(--ink-500);font-size:14px}
+.detail-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:11px;color:var(--ink-500)}
+.detail-meta strong{color:var(--ink-900);font-weight:600}
+.detail-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.detail-section{display:flex;flex-direction:column;gap:6px}
+.detail-section h5{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-500);font-weight:700}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--ink-100);font-size:12px}
+.detail-row:last-child{border-bottom:none}
+.detail-row .label{color:var(--ink-700)}
+.detail-row .value{font-weight:600;color:var(--ink-900);font-variant-numeric:tabular-nums}
+.detail-row.total{padding-top:10px;border-top:2px solid var(--ink-900);border-bottom:none;margin-top:4px}
+.detail-row.total .label{font-weight:600;color:var(--ink-900)}
+.detail-row.total .value{font-size:18px;color:var(--teal-700)}
+.detail-actions{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line);background:var(--ink-50)}
+.detail-actions button{flex:1}
+
+/* Alerts */
+.alerts-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.alerts-head h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.alerts-head .count-badge{background:#dc2626;color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700}
+.alerts-list{display:flex;flex-direction:column;max-height:340px;overflow:auto}
+.alert{padding:10px 14px;border-bottom:1px solid var(--ink-100);display:flex;gap:10px;border-left:3px solid var(--gray-600)}
+.alert.high{border-left-color:var(--red-600)}
+.alert.med{border-left-color:var(--amber-600)}
+.alert.info{border-left-color:var(--teal-500)}
+.alert-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+.alert.high .alert-icon{background:var(--red-50);color:var(--red-600)}
+.alert.med .alert-icon{background:var(--amber-50);color:var(--amber-600)}
+.alert.info .alert-icon{background:var(--teal-50);color:var(--teal-700)}
+.alert-body{flex:1;min-width:0}
+.alert-title{font-size:12px;font-weight:600;color:var(--ink-900)}
+.alert-meta{font-size:11px;color:var(--ink-500);margin-top:2px}
+.alert-actions{display:flex;gap:4px;margin-top:6px}
+.alert-action{font-size:10px;padding:3px 7px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;color:var(--ink-700);font-weight:600}
+.alert-action:hover{border-color:var(--teal-500);color:var(--teal-700)}
+
+/* Footer hint */
+.hint{text-align:center;color:var(--ink-500);font-size:11px;padding:8px;background:var(--ink-100);border-top:1px solid var(--line)}
+.hint kbd{background:#fff;border:1px solid var(--ink-300);border-radius:3px;padding:1px 5px;font-size:10px;font-family:'SF Mono',Monaco,monospace}
+
+@media (max-width:1280px){
+  .workspace{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(3,1fr)}
+  .calc-body{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-logo">B</div>
+    <div class="sb-icon" title="Pinned">📌</div>
+    <div class="sb-icon active" title="AdmitIQ">🏠</div>
+    <div class="sb-icon" title="Org">🏢</div>
+    <div class="sb-icon" title="Analytics">📊</div>
+    <div class="sb-icon" title="Reports">📈</div>
+    <div class="sb-icon" title="Settings">⚙️</div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="title">
+        <h1>AdmitIQ</h1>
+        <span class="breadcrumb">/ Eligibility Calculator</span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-secondary">📊 Export</button>
+        <div class="user-chip">
+          <div class="user-avatar">SA</div>
+          <span><strong>SuperAdmin</strong> · Test Org</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI strip -->
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-label">Today's Runs</div><div class="kpi-value">47</div><div class="kpi-sub">↑ 12 vs. yesterday</div></div>
+      <div class="kpi"><div class="kpi-label">Active Eligible</div><div class="kpi-value green">38</div><div class="kpi-sub">80.9% rate</div></div>
+      <div class="kpi"><div class="kpi-label">Inactive / Issues</div><div class="kpi-value red">6</div><div class="kpi-sub">Needs review</div></div>
+      <div class="kpi"><div class="kpi-label">N/A Returns</div><div class="kpi-value amber">3</div><div class="kpi-sub">Re-run candidates</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Response</div><div class="kpi-value">2.4s</div><div class="kpi-sub">↓ 0.3s this week</div></div>
+    </div>
+
+    <!-- Workspace -->
+    <div class="workspace">
+
+      <!-- LEFT column: Calculator + History (single-page workflow) -->
+      <div class="col-main">
+
+        <!-- Calculator drawer — always available, collapsible -->
+        <div class="calc-card">
+          <div class="calc-head">
+            <h3>🧮 Run New Eligibility <span class="badge">QUICK CALC</span></h3>
+            <div class="calc-toggle">Collapse ▾</div>
+          </div>
+          <div class="calc-body">
+            <div class="field span-2"><label>Patient Name</label><input type="text" placeholder="Last, First"></div>
+            <div class="field"><label>DOB</label><input type="text" placeholder="MM/DD/YYYY"></div>
+            <div class="field"><label>Subscriber ID</label><input type="text" placeholder="ID #"></div>
+            <div class="field span-2"><label>Payer</label>
+              <select><option>Select payer…</option><option>Medicare Part A and B</option><option>Aetna Commercial</option><option>BCBS PPO</option></select>
+            </div>
+            <div class="field"><label>Service Date</label><input type="text" placeholder="05/10/2026"></div>
+            <div class="field"><label>Location</label>
+              <select><option>4th Floor East</option><option>Greenview</option><option>Acme Health</option></select>
+            </div>
+            <div class="field"><label>Method</label>
+              <select><option>Electronic</option><option>Phone</option><option>Web Portal</option></select>
+            </div>
+            <div class="field"><label>&nbsp;</label><button class="btn-primary">▶ Run Eligibility</button></div>
+            <div class="field"><label>&nbsp;</label><button class="btn-secondary">Clear</button></div>
+          </div>
+        </div>
+
+        <!-- History grid -->
+        <div class="history-card">
+          <div class="hc-head">
+            <h3>📋 Eligibility History <span style="font-size:11px;color:var(--ink-500);font-weight:500">— 162 records</span></h3>
+            <div class="hc-tools">
+              <div class="search-box"><input type="text" placeholder="Search any field…"></div>
+              <button class="icon-btn" title="Refresh">↻</button>
+              <button class="icon-btn" title="Export to Excel" style="color:var(--green-600)">⊞</button>
+              <button class="icon-btn" title="Column settings">⋮</button>
+            </div>
+          </div>
+          <div class="filter-chips">
+            <span class="chip active">All <span class="count">162</span></span>
+            <span class="chip">Today <span class="count">47</span></span>
+            <span class="chip">Active <span class="count">128</span></span>
+            <span class="chip">Inactive <span class="count">26</span></span>
+            <span class="chip">N/A <span class="count">8</span></span>
+            <span class="chip">My Runs <span class="count">19</span></span>
+            <span style="margin-left:auto;font-size:11px;color:var(--ink-500)">Showing 1–100 of 162</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:24px"></th>
+                  <th style="width:48px"># <span class="sort">▾</span></th>
+                  <th style="width:80px">Status</th>
+                  <th>Last Run <span class="sort">▾</span></th>
+                  <th>Pt. Name</th>
+                  <th style="width:90px">DOB</th>
+                  <th>Subscriber ID</th>
+                  <th>Location</th>
+                  <th style="width:120px"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="expand-cell">▸</td><td>10</td><td><span class="status-dot y">Y</span></td><td>05/10 02:22 PM</td><td>Patient A</td><td>05/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>4th Floor</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>16</td><td><span class="status-dot y">Y</span></td><td>05/10 01:35 PM</td><td>Patient B</td><td>06/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>4th Floor</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>48</td><td><span class="status-dot n">N</span></td><td>05/10 10:56 AM</td><td>Patient C</td><td>02/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>Acme Health</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>3</td><td><span class="status-dot y">Y</span></td><td>05/10 07:12 AM</td><td>Patient D</td><td>01/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>Greenview</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>4</td><td><span class="status-dot y">Y</span></td><td>05/09 11:01 PM</td><td>Patient E</td><td>04/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>4th Floor</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+
+                <!-- Expanded row -->
+                <tr class="selected"><td class="expand-cell" style="color:var(--teal-700)">▾</td><td><strong>2</strong></td><td><span class="status-dot y">Y</span></td><td><strong>05/09 10:34 PM</strong></td><td><strong>Patient F</strong></td><td>04/▒▒/▒▒</td><td><strong>SUB▒▒▒▒</strong></td><td>Greenview</td><td><div class="row-actions" style="opacity:1"><button class="row-action">View</button><button class="row-action primary">+ New Run</button></div></td></tr>
+                <tr class="sub-row"><td colspan="9">
+                  <div class="sub-grid">
+                    <div class="sub-grid-head">
+                      <h4>2 RUNS FOR THIS PATIENT/SESSION</h4>
+                      <button class="row-action primary">+ Run Again</button>
+                    </div>
+                    <div class="run-row highlight">
+                      <strong>Ref# 1670</strong>
+                      <span>05/09 10:34 PM</span>
+                      <span class="run-pill pill-active">Active</span>
+                      <span>Electronic</span>
+                      <span>Medicare Part A and B</span>
+                      <button class="row-action">Open</button>
+                    </div>
+                    <div class="run-row highlight">
+                      <strong>Ref# 1669</strong>
+                      <span>05/09 10:34 PM</span>
+                      <span class="run-pill pill-active">Active</span>
+                      <span>Electronic</span>
+                      <span>Medicare Part A and B</span>
+                      <button class="row-action">Open</button>
+                    </div>
+                  </div>
+                </td></tr>
+
+                <tr><td class="expand-cell">▸</td><td>1</td><td><span class="status-dot na">N/A</span></td><td>05/09 03:04 PM</td><td>Patient G</td><td>07/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>4th Floor</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>2</td><td><span class="status-dot y">Y</span></td><td>05/09 02:50 PM</td><td>Patient H</td><td>04/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>Greenview</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>125</td><td><span class="status-dot y">Y</span></td><td>05/09 02:28 PM</td><td>Patient I</td><td>06/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>Acme Health</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>1</td><td><span class="status-dot n">N</span></td><td>05/09 02:21 PM</td><td>Patient J</td><td>10/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>Greenview</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>3</td><td><span class="status-dot y">Y</span></td><td>05/09 02:14 PM</td><td>Patient K</td><td>04/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>4th Floor</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+                <tr><td class="expand-cell">▸</td><td>7</td><td><span class="status-dot n">N</span></td><td>05/09 02:07 PM</td><td>Patient L</td><td>04/▒▒/▒▒</td><td>SUB▒▒▒▒</td><td>4th Floor</td><td><div class="row-actions"><button class="row-action">View</button><button class="row-action primary">Re-Run</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pager">
+            <span>Showing <strong>1–100</strong> of <strong>162</strong> items</span>
+            <div class="pager-controls">
+              <button class="pager-btn">«</button>
+              <button class="pager-btn">‹</button>
+              <button class="pager-btn active">1</button>
+              <button class="pager-btn">2</button>
+              <button class="pager-btn">›</button>
+              <button class="pager-btn">»</button>
+            </div>
+          </div>
+
+          <div class="hint">💡 Tip: Press <kbd>N</kbd> for new run · <kbd>/</kbd> to search · <kbd>R</kbd> to re-run selected · Stay on this page — no tab switching needed</div>
+        </div>
+      </div>
+
+      <!-- RIGHT column: Run Detail + Alerts -->
+      <div class="col-side">
+
+        <!-- Run Detail panel (auto-opens when row selected) -->
+        <div class="detail-card">
+          <div class="detail-head">
+            <h3>Run Detail — Ref# 1670 <span class="close">✕</span></h3>
+            <div class="detail-meta">
+              <strong>Patient F</strong> · DOB 04/▒▒/▒▒
+              <span class="run-pill pill-active">Active</span>
+              <span>· Medicare Part A and B</span>
+            </div>
+          </div>
+          <div class="detail-body">
+            <div class="detail-section">
+              <h5>Coverage Summary</h5>
+              <div class="detail-row"><span class="label">Policy Status</span><span class="value" style="color:var(--green-600)">Active</span></div>
+              <div class="detail-row"><span class="label">Effective Date</span><span class="value">01/01/2026</span></div>
+              <div class="detail-row"><span class="label">Plan Type</span><span class="value">PPO</span></div>
+              <div class="detail-row"><span class="label">Calc Method</span><span class="value">Electronic (270/271)</span></div>
+            </div>
+            <div class="detail-section">
+              <h5>Financial Responsibility</h5>
+              <div class="detail-row"><span class="label">Billed Amount</span><span class="value">$8,540.00</span></div>
+              <div class="detail-row"><span class="label">Allowed Amount</span><span class="value">$5,120.00</span></div>
+              <div class="detail-row"><span class="label">Plan Paid</span><span class="value" style="color:var(--green-600)">−$3,580.00</span></div>
+              <div class="detail-row"><span class="label">Deductible Applied</span><span class="value">$1,200.00</span></div>
+              <div class="detail-row"><span class="label">Coinsurance (20%)</span><span class="value">$340.00</span></div>
+              <div class="detail-row total"><span class="label">Patient Financial Responsibility</span><span class="value">$1,540.00</span></div>
+            </div>
+            <div class="detail-section">
+              <h5>Deductible / OOP</h5>
+              <div class="detail-row"><span class="label">Deductible Met</span><span class="value">$1,200 / $2,500</span></div>
+              <div class="detail-row"><span class="label">OOP Met</span><span class="value">$1,540 / $7,500</span></div>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn-secondary">📋 Copy</button>
+            <button class="btn-secondary">📄 PDF</button>
+            <button class="btn-primary">+ Re-Run</button>
+          </div>
+        </div>
+
+        <!-- Alerts panel -->
+        <div class="alerts-card">
+          <div class="alerts-head">
+            <h3>🔔 Alerts <span class="count-badge">5</span></h3>
+            <span style="font-size:11px;color:var(--ink-500);cursor:pointer">Filter ▾</span>
+          </div>
+          <div class="alerts-list">
+            <div class="alert high">
+              <div class="alert-icon">⚠</div>
+              <div class="alert-body">
+                <div class="alert-title">Coverage Terminated — Patient C</div>
+                <div class="alert-meta">Aetna Commercial · Eff. end 05/01/2026 · 2 hr ago</div>
+                <div class="alert-actions"><button class="alert-action">Re-Verify</button><button class="alert-action">Snooze</button></div>
+              </div>
+            </div>
+            <div class="alert med">
+              <div class="alert-icon">⟳</div>
+              <div class="alert-body">
+                <div class="alert-title">Deductible Reset — 8 patients</div>
+                <div class="alert-meta">New plan year started · Bulk re-verify suggested · 4 hr ago</div>
+                <div class="alert-actions"><button class="alert-action">Bulk Re-Run</button><button class="alert-action">Review</button></div>
+              </div>
+            </div>
+            <div class="alert med">
+              <div class="alert-icon">⏱</div>
+              <div class="alert-body">
+                <div class="alert-title">Stale Eligibility — Patient I</div>
+                <div class="alert-meta">Last verified 14 days ago · Suggest re-run · 6 hr ago</div>
+                <div class="alert-actions"><button class="alert-action">Re-Run</button><button class="alert-action">Dismiss</button></div>
+              </div>
+            </div>
+            <div class="alert info">
+              <div class="alert-icon">ℹ</div>
+              <div class="alert-body">
+                <div class="alert-title">Payer Notice — BCBS PPO</div>
+                <div class="alert-meta">270/271 delayed response &gt;5s today · Operational · 1d ago</div>
+                <div class="alert-actions"><button class="alert-action">Details</button></div>
+              </div>
+            </div>
+            <div class="alert info">
+              <div class="alert-icon">✓</div>
+              <div class="alert-body">
+                <div class="alert-title">Daily Summary Ready</div>
+                <div class="alert-meta">47 runs · 80.9% active rate · View report · 8 hr ago</div>
+                <div class="alert-actions"><button class="alert-action">Open</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
